@@ -1,0 +1,5 @@
+/* latin set of the three site fonts from Google Fonts (SIL Open Font License); each file is a variable font covering its weight range */
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400 500;font-display:swap;src:url(co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400 500;font-display:swap;src:url(co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSqn7B6D.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 600;font-display:swap;src:url(NGSwv5HMAFg6IuGlBNMjxLsH8ahuQ2e8.woff2) format('woff2')}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:300 500;font-display:swap;src:url(TK3iWkUHHAIjg752GT8Gl-1PKw.woff2) format('woff2')}

@@ -647,3 +647,71 @@ html.lenis,html.lenis body{height:auto}
 .lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
 .lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}
 .lenis.lenis-scrolling iframe{pointer-events:none}
+
+/* * ---------- v21 privacy (Head over Hills protocol): consent card, preferences, Cookie Policy, footer links, form note, map held back ---------- */
+/* consent card: the Conversion Advantage corner card (no overlay, page stays usable), in Umoya colours and fonts */
+.ck{position:fixed;left:var(--gut);bottom:var(--gut);z-index:65;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 16px;background:var(--ink);color:var(--paper);border:1px solid rgba(244,241,234,.12);border-radius:2px;box-shadow:0 24px 60px -24px rgba(13,19,15,.7);font:400 14px/1.45 var(--sans);outline:0}
+.ck[hidden]{display:none}
+.ck.is-in{animation:ckIn .45s var(--ease) both}
+.ck.is-out{animation:ckOut .4s var(--ease) both}
+@keyframes ckIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes ckOut{to{opacity:0;transform:translateY(16px)}}
+.ck__view{display:grid;gap:16px}
+.ck__view[hidden]{display:none}
+.ck__title{margin:0;font:400 32px/1 var(--serif);color:var(--paper)}
+.ck__title em{font-style:italic;color:var(--sand)}
+.ck__text{margin:0;font-size:14px;line-height:1.5;color:rgba(244,241,234,.74)}
+.ck__text a,.ck__inl{padding:0;border:0;background:none;font:inherit;color:var(--paper);text-decoration:underline;text-decoration-color:var(--sand);text-underline-offset:3px;cursor:pointer}
+.ck__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.ck__btn{min-height:44px;padding:0 16px;border:0;border-radius:2px;background:var(--paper);color:var(--ink);font:500 14px/1.2 var(--sans);cursor:pointer;transition:background .3s var(--ease),transform .3s var(--ease)}
+@media (hover:hover){.ck__btn:hover{background:#fff}}
+.ck__btn:active{transform:scale(.98)}
+.ck__link{justify-self:start;padding:4px 0;border:0;border-bottom:1px solid rgba(191,180,143,.5);background:none;color:rgba(244,241,234,.74);font:400 13px/1.5 var(--sans);cursor:pointer;transition:color .3s var(--ease),border-color .3s var(--ease)}
+@media (hover:hover){.ck__link:hover{color:var(--paper);border-color:var(--sand)}}
+.ck__btn:focus-visible,.ck__link:focus-visible,.ck__text a:focus-visible,.ck__inl:focus-visible,.ck__sw:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+.ck__rows{list-style:none;margin:0;padding:0;display:grid}
+.ck__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(244,241,234,.1)}
+.ck__row:first-child{border-top:1px solid rgba(244,241,234,.1)}
+.ck__row b{display:block;font-weight:600;font-size:15px;color:var(--paper)}
+.ck__row i{display:block;margin-top:2px;font-style:normal;font-size:13px;line-height:1.4;color:rgba(244,241,234,.64)}
+.ck__on{font-size:12px;color:rgba(244,241,234,.6)}
+.ck__sw{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:13px;background:rgba(244,241,234,.2);cursor:pointer;transition:background .3s var(--ease)}
+.ck__sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);transition:transform .3s var(--ease)}
+.ck__sw[aria-checked="true"]{background:var(--sand)}
+.ck__sw[aria-checked="true"] i{transform:translateX(18px)}
+/* Cookie Policy: the site's own editorial style on paper */
+.pol{width:min(760px,calc(100vw - 48px));max-height:calc(100dvh - 96px);padding:0;border:0;background:var(--paper);color:var(--ink);overflow:hidden}
+.pol::backdrop{background:rgba(13,19,15,.72)}
+.pol[open]{animation:ckIn .6s var(--ease)}
+.pol-close{position:absolute;top:16px;right:16px;z-index:1}
+.pol .pol-close{background:rgba(244,241,234,.95);border-color:var(--line);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (hover:hover){.pol .pol-close:hover{background:var(--ink);color:var(--paper)}}
+.pol__body{max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;padding:64px 48px 48px}
+.pol h2{margin:0 0 8px;font:400 clamp(36px,3.4vw,52px)/1.05 var(--serif)}
+.pol__date{margin:0 0 32px;font-size:13px;color:var(--muted)}
+.pol h3{margin:32px 0 8px;font:500 13px/1.3 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--sand-ink,var(--ink))}
+.pol p{margin:0 0 16px;max-width:62ch;line-height:1.75}
+.pol a,.pol__prefs{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sand);text-underline-offset:4px}
+.pol__prefs{padding:0;min-height:44px;border:0;background:none;font:inherit;cursor:pointer}
+/* footer legal links and form note */
+.foot-legal-links{display:flex;flex:none;flex-wrap:wrap;align-items:flex-start;gap:0 20px}
+@media (min-width:900px){.foot-legal-links a,.foot-legal-links button{min-height:0!important;white-space:nowrap}}
+.foot-legal-links a,.foot-legal-links button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
+@media (hover:hover){.foot-legal-links a:hover,.foot-legal-links button:hover{color:var(--ink)}}
+.form-privacy{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.form-privacy a{color:inherit;text-decoration:underline}
+/* Google Maps waits for consent; until then a quiet panel offers to show it or open it in Google Maps */
+.map-wrap{position:relative}
+.map-wrap iframe{visibility:hidden}
+.map-wrap.map-on iframe{visibility:visible}
+.map-off{position:absolute;inset:0;display:grid;place-content:center;gap:20px;padding:24px;text-align:center;background:#E9E4D8;color:var(--ink)}
+.map-off p{margin:0 auto;max-width:44ch;font-size:15px;line-height:1.55}
+.map-off-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.map-wrap.map-on .map-off{display:none}
+@media (max-width:899px){
+  .ck{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:auto;padding:20px 20px 12px}
+  .ck__title{font-size:28px}
+  .pol{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh}
+  .pol__body{max-height:100dvh;padding:80px 16px 48px}
+}
+@media (prefers-reduced-motion:reduce){.ck.is-in,.ck.is-out,.pol[open]{animation:none}}

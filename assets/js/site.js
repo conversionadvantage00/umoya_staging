@@ -231,4 +231,104 @@ const fitWm=()=>{if(!wm)return;wm.style.fontSize='';const cs=getComputedStyle(wm
 fitWm();addEventListener('resize',fitWm);if(document.fonts)document.fonts.ready.then(fitWm);
 /* rooms on phones: what is included opens and closes */
 document.querySelectorAll('.rm-incl-t').forEach(b=>b.addEventListener('click',()=>{const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',String(o))}));
+
+/* * ---------- v21 privacy: cookie consent (Head over Hills protocol, lightweight, no plugin) ----------
+   How to add a tracking script later, without code changes here:
+     a script tag with type="text/plain" data-consent="analytics" (src or inline code)
+     <iframe data-consent="marketing" data-src="..."></iframe>
+   then set inUse: true on that category below and bump VERSION so visitors are asked again. */
+(function(){
+  const KEY='umoya-consent',VERSION='2026-12-01';
+  const CATS=[
+    {id:'essential',name:'Essential',required:true,inUse:true,text:'Needed for the website to work and to remember your cookie choice. These cannot be switched off.'},
+    {id:'maps',name:'Maps',inUse:true,cookies:[],text:'Shows where we are with Google Maps. Google may set its own cookies when the map loads.'},
+    {id:'analytics',name:'Analytics',inUse:false,cookies:[/^_ga/,/^_gid$/,/^_gat/],text:'Help us understand how visitors use the website so we can improve it.'},
+    {id:'marketing',name:'Marketing',inUse:false,cookies:[/^_fbp$/,/^_fbc$/,/^_gcl/],text:'Used to show relevant offers from Umoya Safari Lodge on other platforms.'}
+  ];
+  const ck=$('ck'),pol=$('pol'),list=$('ckpList');
+  if(!ck)return;
+  let state=null,opener=null;
+  const views={main:ck.querySelector('[data-ck-view="main"]'),pick:ck.querySelector('[data-ck-view="pick"]')};
+  const read=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return r&&r.v===VERSION&&r.choices?r:null}catch(e){return null}};
+  const choices=all=>{const c={};CATS.forEach(k=>c[k.id]=!!(k.required||all));return c};
+  const allowed=id=>!!(state&&state.choices[id]);
+  // run consented scripts once; data-ck-done stops duplicates; iframes wait in data-src
+  function activate(){
+    document.querySelectorAll('script[type="text/plain"][data-consent]:not([data-ck-done])').forEach(old=>{
+      if(!allowed(old.dataset.consent))return;
+      old.setAttribute('data-ck-done','');
+      const n=document.createElement('script');
+      Array.prototype.forEach.call(old.attributes,a=>{if(a.name!=='type'&&a.name!=='data-ck-done')n.setAttribute(a.name,a.value)});
+      if(!old.src)n.text=old.text;
+      old.parentNode.insertBefore(n,old.nextSibling);
+    });
+    document.querySelectorAll('iframe[data-consent][data-src]').forEach(fr=>{
+      const on=allowed(fr.dataset.consent);
+      if(on&&!fr.getAttribute('src'))fr.src=fr.dataset.src;
+      fr.closest('.map-wrap')?.classList.toggle('map-on',on);
+    });
+  }
+  // withdrawing: clear that category's cookies; scripts already running need a reload to stop
+  function clearCookies(cat){
+    const host=location.hostname,parts=host.split('.'),doms=['',host];
+    for(let i=1;i<parts.length-1;i++)doms.push('.'+parts.slice(i).join('.'));
+    document.cookie.split(';').forEach(c=>{
+      const name=c.split('=')[0].trim();
+      if(!cat.cookies||!cat.cookies.some(r=>r.test(name)))return;
+      doms.forEach(d=>{document.cookie=name+'=; Max-Age=0; path=/'+(d?'; domain='+d:'')});
+    });
+  }
+  function save(c){
+    const before=state?state.choices:null;
+    state={v:VERSION,ts:new Date().toISOString(),choices:c};
+    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    let withdrew=false;
+    CATS.forEach(k=>{if(before&&before[k.id]&&!c[k.id]){clearCookies(k);if(document.querySelector('[data-consent="'+k.id+'"][data-ck-done],iframe[data-consent="'+k.id+'"][src]'))withdrew=true}});
+    dispatchEvent(new CustomEvent('umoya:consent',{detail:c}));
+    if(withdrew){location.reload();return}
+    activate();hide();
+  }
+  // small card in the corner, like the Conversion Advantage site: no overlay, page stays usable
+  function view(name){if(name==='pick')renderPrefs();views.main.hidden=name!=='main';views.pick.hidden=name!=='pick'}
+  function show(name,from){
+    opener=from||null;view(name||'main');ck.hidden=false;ck.classList.remove('is-out');
+    if(!reduce){void ck.offsetWidth;ck.classList.add('is-in')}
+    // only move focus when someone asked for the card; never steal it on first visit
+    if(from){const f=ck.querySelector('[data-ck-view]:not([hidden]) [role="switch"]:not([disabled]), [data-ck-view]:not([hidden]) .ck__btn');if(f)f.focus({preventScroll:true})}
+  }
+  function hide(){
+    if(ck.hidden)return;
+    const had=ck.contains(document.activeElement);
+    const done=()=>{ck.hidden=true;ck.classList.remove('is-in','is-out')};
+    if(reduce)done();else{ck.classList.remove('is-in');ck.classList.add('is-out');setTimeout(done,400)}
+    if(had){if(opener&&document.contains(opener))opener.focus({preventScroll:true});else document.activeElement.blur()}
+  }
+  function renderPrefs(){
+    const cur=state?state.choices:choices(false);
+    list.innerHTML=CATS.map(k=>{const on=!!(k.required||cur[k.id]);
+      return '<li class="ck__row"><span id="ckc-'+k.id+'"><b>'+k.name+'</b><i>'+k.text+'</i></span>'+(k.required?'<span class="ck__on">Always on</span>':'<button type="button" class="ck__sw" role="switch" aria-checked="'+on+'" aria-labelledby="ckc-'+k.id+'" data-cat="'+k.id+'"><i></i></button>')+'</li>'}).join('');
+  }
+  function openPolicy(from){opener=from;lock(true);pol.showModal();pol.querySelector('.pol__body').scrollTop=0}
+  pol.addEventListener('close',()=>{const busy=!$('detail').hidden||$('lightbox').classList.contains('open');if(!busy)lock(false);if(opener&&document.contains(opener))opener.focus({preventScroll:true})});
+  pol.addEventListener('click',e=>{if(e.target===pol)pol.close()});
+  document.addEventListener('click',e=>{
+    const sw=e.target.closest('.ck__sw');
+    if(sw){sw.setAttribute('aria-checked',sw.getAttribute('aria-checked')==='true'?'false':'true');return}
+    const b=e.target.closest('[data-ck]');if(!b)return;
+    const a=b.dataset.ck;
+    if(a==='accept')save(choices(true));
+    else if(a==='reject')save(choices(false));
+    else if(a==='save'){const c=choices(false);ck.querySelectorAll('.ck__sw').forEach(i=>c[i.dataset.cat]=i.getAttribute('aria-checked')==='true');save(c)}
+    else if(a==='maps'){const c=state?Object.assign({},state.choices):choices(false);c.maps=true;save(c)}  // Show the map: switches on Maps only
+    else if(a==='manage'){if(ck.contains(b)){view('pick');const f=views.pick.querySelector('[role="switch"], .ck__btn');if(f)f.focus({preventScroll:true})}else{if(pol.open)pol.close();show('pick',b)}}
+    else if(a==='policy')openPolicy(b);
+    else if(a==='polclose')pol.close();
+  });
+  // Escape inside the card closes it with optional cookies off (or just closes it when reopened from the footer)
+  ck.addEventListener('keydown',e=>{if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(state)hide();else save(choices(false))});
+  // small public hook: window.umoyaConsent.open(), .get(), .has('maps')
+  window.umoyaConsent={open:()=>show('pick',document.activeElement),get:()=>state,has:allowed};
+  state=read();
+  if(state)activate();else show('main');
+})();
 })();
