@@ -17,7 +17,9 @@ if(scrub){G.registerPlugin(ST);if(mpin)ST.config({ignoreMobileResize:true})}
 
 /* smooth scroll */
 let lenis=null;
-if(scrub&&window.Lenis){lenis=new Lenis({lerp:.09,smoothWheel:true});lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
+/* v20: Sean's La Motte smooth scroll: Lenis 1.3.28 (bundled with the site, from src/vendor) with its default glide; GSAP's clock drives it so the pinned scenes stay in step */
+document.querySelectorAll('.film,.st-row,.icards,.sfeats,.rm-tiles,.flick,.camps-track,.host-row').forEach(e=>e.setAttribute('data-lenis-prevent-horizontal',''));
+if(scrub&&window.Lenis){lenis=new Lenis();window.lenis=lenis;lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
 const lock=on=>{document.body.classList.toggle('locked',on);if(lenis)on?lenis.stop():lenis.start()};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');const t=id.length>1&&document.querySelector(id);if(!t)return;e.preventDefault();closeMenu();if(lenis)lenis.scrollTo(t,{duration:1.6});else t.scrollIntoView({behavior:reduce?'auto':'smooth'})});
 

@@ -641,3 +641,9 @@ html:not(.motion) .strip{display:none}
   .camps{margin-top:0}
   .award{margin-top:var(--sg)}
 }
+
+/* v20: Lenis smooth scroll rules, as in Sean's La Motte build */
+html.lenis,html.lenis body{height:auto}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}
+.lenis.lenis-scrolling iframe{pointer-events:none}
