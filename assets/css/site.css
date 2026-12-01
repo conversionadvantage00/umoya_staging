@@ -715,3 +715,8 @@ html.lenis,html.lenis body{height:auto}
   .pol__body{max-height:100dvh;padding:80px 16px 48px}
 }
 @media (prefers-reduced-motion:reduce){.ck.is-in,.ck.is-out,.pol[open]{animation:none}}
+
+/* v22: the bar slides away while scrolling down and returns on scroll up (site.js) */
+.nav{transition:transform .5s var(--ease),background-color .4s}
+.nav.nav-hide{transform:translateY(-110%)}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}

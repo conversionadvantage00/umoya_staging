@@ -42,6 +42,13 @@ document.querySelectorAll('.icards').forEach(ul=>{const n=getComputedStyle(ul).g
 const nav=$('nav');let navTick=false;
 function tone(){navTick=false;const els=document.elementsFromPoint(innerWidth/2,44);const s=els.map(el=>el.closest('[data-tone]')).find(x=>x&&!x.closest('.nav'));nav.classList.toggle('light',!!s&&s.dataset.tone==='light')}
 addEventListener('scroll',()=>{if(!navTick){navTick=true;requestAnimationFrame(tone)}},{passive:true});tone();
+/* v22: the bar slides away while scrolling down and comes back on any scroll up; always shown near the top, with the menu open or keyboard focus inside it */
+let lastY=scrollY,hidden=false;
+const setHide=h=>{if(h!==hidden){hidden=h;nav.classList.toggle('nav-hide',h)}};
+addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(Math.abs(d)<6)return;lastY=y;
+  const keep=y<innerHeight*.6||!$('menu').hidden||nav.contains(document.activeElement);
+  setHide(!keep&&d>0)},{passive:true});
+nav.addEventListener('focusin',()=>setHide(false));
 
 if(scrub){
   /* hero: images change, the name drifts across, then the scene dissolves into paper */
